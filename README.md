@@ -10,6 +10,8 @@ A REST API built using Java Spring Boot and PostgreSQL to manage doctors, patien
 - PostgreSQL 18
 - Spring Data JPA
 - JUnit 5 and Mockito
+- Docker and Docker Compose
+- SpringDoc OpenAPI (Swagger)
 
 ## Features
 
@@ -22,6 +24,8 @@ A REST API built using Java Spring Boot and PostgreSQL to manage doctors, patien
 - Validate appointment details and future appointment times.
 - Prevent double booking of the same doctor and time slot.
 - Return consistent JSON error responses.
+- Interactive API documentation using Swagger.
+- Run the application and database using Docker Compose.
 
 ## Project Structure
 
@@ -43,6 +47,12 @@ src/main/resources/
 src/test/java/
 └── com/bookmydoc/service/
     └── AppointmentServiceTest.java
+
+Dockerfile
+docker-compose.yml
+.dockerignore
+.env.example
+README.md
 ```
 
 ## Database
@@ -61,10 +71,16 @@ The application seeds the database with 5 doctors and 3 patients when the tables
 
 ## Prerequisites
 
+For local development:
+
 - Java 17 or later
 - PostgreSQL
 - Maven (Maven Wrapper is included)
 - Git
+
+For Docker execution:
+
+- Docker Desktop installed and running.
 
 ## Configuration
 
@@ -80,7 +96,7 @@ Replace `your_local_password` with your local PostgreSQL password.
 
 A `.env.example` file is provided as a configuration reference. Never commit your actual database password.
 
-## Run the Application
+## Run the Application Locally
 
 1. Clone the repository:
 
@@ -105,6 +121,39 @@ cd boockmydoc-backend-api
 The application runs at:
 
 `http://localhost:8081`
+
+## Run Using Docker Compose
+
+Docker Compose starts both the Spring Boot application and PostgreSQL database.
+
+1. Make sure Docker Desktop is running.
+
+2. Create a `.env` file in the project root using `.env.example` as a reference. Set your database username and password.
+
+3. Build and start the containers:
+
+```bash
+docker compose up --build -d
+```
+
+4. Check container status:
+
+```bash
+docker compose ps
+```
+
+The services use these ports:
+
+- Spring Boot API: `http://localhost:8081`
+- PostgreSQL: `localhost:5433` (host port)
+
+5. Stop the containers:
+
+```bash
+docker compose down
+```
+
+PostgreSQL data is stored in a Docker volume and is preserved when containers are stopped. Do not commit your actual `.env` file.
 
 ## API Endpoints
 
@@ -140,6 +189,17 @@ Request body:
 **DELETE** `/appointments/1`
 
 Cancellation updates the appointment status to `CANCELLED`. It does not physically delete the record.
+
+## API Documentation – Swagger / OpenAPI
+
+The project uses SpringDoc OpenAPI to generate interactive API documentation.
+
+After starting the application, access:
+
+- **Swagger UI:** http://localhost:8081/swagger-ui/index.html
+- **OpenAPI JSON:** http://localhost:8081/v3/api-docs
+
+Swagger UI allows you to view and test the available API endpoints through a browser.
 
 ## Double Booking Prevention
 
@@ -200,5 +260,4 @@ All 3 appointment service unit tests passed during development.
 - Appointment times are stored using `LocalDateTime`.
 - A cancelled appointment can be booked again.
 - The application uses PostgreSQL as its database.
-- Future improvements could include API documentation using Swagger, pagination, and appointment availability endpoints.
-
+- Future improvements could include pagination, appointment availability endpoints, appointment statistics, and integration testing using Testcontainers.
